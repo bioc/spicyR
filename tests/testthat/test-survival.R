@@ -163,3 +163,13 @@ test_that("the df guard: a test on fewer than 1 Satterthwaite df, or infinite df
   z <- spicyR:::stats_survival_test(rows, 0:3, 4L, M, 1:4, c(1L, 0L, 0L, 0L), matrix(0, 4, 0), matrix(0, 4, 0))
   expect_false(z$ok); expect_identical(z$reason, "too_few_df")
 })
+
+test_that("bind() on a survival fit gives the outcome as the condition, one row per image", {
+  res <- spicy(scells, condition = "os", subject = "patient", r = 30, from = "tumour", to = "T")
+  b <- bind(res)
+  expect_equal(nrow(b), length(unique(scells$imageID)))
+  expect_s3_class(b$condition, "Surv")
+  expect_true("tumour__T" %in% names(b))
+  one <- bind(res, from = "tumour", to = "T")
+  expect_equal(one$effect, b$tumour__T)
+})
